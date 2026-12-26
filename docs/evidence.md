@@ -39,8 +39,11 @@ tests, 34 Python tests, a launch test, a roadmap clearance check, and 16 simulat
 | 5 Benchmark | `./fleetiq bench-full` | 50 of 50 runs observed; found one bug, fixed afterwards | [RESULTS.md](../RESULTS.md) |
 | 6 Demo and handoff | `./fleetiq view`, `dashboard`, `replay` | Verified | [media](media) |
 
-**Written but not verified:** the GitHub Actions workflow has never run on GitHub, and the HTML route replays from
-`mapf-demo` have not been opened in a browser. The live dashboard was tested through its API.
+**Hosted checks:** the GitHub Actions workflow builds everything and runs the unit tests. It passed on the first commit
+(`2420047`). It does not run Gazebo.
+
+**Written but not verified:** the HTML route replays from `mapf-demo` have not been opened in a browser. The live
+dashboard was tested through its API.
 
 **Observed:** in the last full check the three-robot run passed, but Gazebo then had to be force-closed.
 

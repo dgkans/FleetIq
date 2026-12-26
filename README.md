@@ -187,3 +187,7 @@ ros_gz 1.0.25, RViz 14.1.25 and GCC 13.
 | [docs/formats.md](docs/formats.md), [docs/schedule.md](docs/schedule.md) | File formats; how plans are executed |
 | [docs/evidence.md](docs/evidence.md) | Each claim with its source, command, test and a way it can fail |
 | [docs/benchmark_protocol.md](docs/benchmark_protocol.md) | Benchmark rules, fixed before the runs |
+
+## License
+
+[MIT](LICENSE). ROS 2, Nav2, Gazebo and the other tools keep their own licenses.

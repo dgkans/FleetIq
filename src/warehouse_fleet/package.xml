@@ -4,7 +4,7 @@
   <version>0.1.0</version>
   <description>ROS 2 adapters around fleet_core: aisle coordinator, robot agents, dispatcher.</description>
   <maintainer email="maintainer@example.com">FleetIQ maintainer</maintainer>
-  <license>TODO: license to be chosen by the project owner</license>
+  <license>MIT</license>
   <buildtool_depend>ament_cmake</buildtool_depend>
   <depend>fleet_core</depend>
   <depend>geometry_msgs</depend>

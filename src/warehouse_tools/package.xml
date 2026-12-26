@@ -3,8 +3,8 @@
   <name>warehouse_tools</name>
   <version>0.1.0</version>
   <description>Optional viewers for a running fleet: RViz markers and a local dashboard</description>
-  <maintainer email="maintainer@example.com">TODO</maintainer>
-  <license>TODO: owner to choose</license>
+  <maintainer email="maintainer@example.com">Gaurav Desai</maintainer>
+  <license>MIT</license>
   <buildtool_depend>ament_cmake</buildtool_depend>
   <exec_depend>rclpy</exec_depend>
   <exec_depend>rviz2</exec_depend>

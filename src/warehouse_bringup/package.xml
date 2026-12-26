@@ -4,7 +4,7 @@
   <version>0.1.0</version>
   <description>Launch files and configuration for simulation, localization and navigation.</description>
   <maintainer email="maintainer@example.com">FleetIQ maintainer</maintainer>
-  <license>TODO: license to be chosen by the project owner</license>
+  <license>MIT</license>
   <buildtool_depend>ament_cmake</buildtool_depend>
   <exec_depend>warehouse_description</exec_depend>
   <exec_depend>launch_ros</exec_depend>
