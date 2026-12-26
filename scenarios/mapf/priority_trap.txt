@@ -1,0 +1,8 @@
+fleetiq-instance 1
+// Minimal case: planned first, r1 parks in the lane and seals r2 off. CBS solves it.
+name priority_trap
+grid 4 2 1.0
+....
+#.##
+agent r1 1,0 2,0
+agent r2 0,0 3,0

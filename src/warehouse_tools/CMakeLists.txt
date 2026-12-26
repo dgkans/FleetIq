@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.22)
+project(warehouse_tools NONE)
+find_package(ament_cmake REQUIRED)
+install(PROGRAMS scripts/fleet_markers.py scripts/dashboard.py DESTINATION lib/${PROJECT_NAME})
+install(DIRECTORY launch rviz DESTINATION share/${PROJECT_NAME})
+ament_package()

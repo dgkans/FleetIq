@@ -1,0 +1,16 @@
+# One leg of a versioned schedule. Safe to repeat: the answer reports the leg's current state.
+uint64 version
+uint64 seq
+bool hold        # withdraw leg `seq` instead of executing it
+bool cross       # the leg passes through the exclusive aisle
+string origin
+string target
+---
+uint8 REJECTED=0
+uint8 RUNNING=1
+uint8 INSIDE=2
+uint8 DONE=3
+uint8 HELD=4
+uint8 FAILED=5
+uint8 state
+uint64 gate_version   # the robot refuses commands older than this

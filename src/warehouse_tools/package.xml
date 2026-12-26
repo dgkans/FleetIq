@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>warehouse_tools</name>
+  <version>0.1.0</version>
+  <description>Optional viewers for a running fleet: RViz markers and a local dashboard</description>
+  <maintainer email="maintainer@example.com">TODO</maintainer>
+  <license>TODO: owner to choose</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <exec_depend>visualization_msgs</exec_depend>
+  <exec_depend>warehouse_description</exec_depend>
+  <exec_depend>warehouse_msgs</exec_depend>
+  <exec_depend>python3-fastapi</exec_depend>
+  <exec_depend>python3-uvicorn</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

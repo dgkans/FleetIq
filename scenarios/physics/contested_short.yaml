@@ -1,0 +1,9 @@
+# Both robots need the aisle from opposite ends at about the same time.
+name: contested_short
+layout: aisle
+robots: [r1, r2]
+assignment: fixed
+horizon_s: 130
+jobs:
+  - {id: j1, robot: r1, pickup: W2, dropoff: E1, release: 0, deadline: 180}
+  - {id: j2, robot: r2, pickup: E2, dropoff: W1, release: 0, deadline: 180}

@@ -1,0 +1,292 @@
+diff --git a/scripts/bench_report.py b/scripts/bench_report.py
+index 9fc69d5..ba11d9a 100644
+--- a/scripts/bench_report.py
++++ b/scripts/bench_report.py
+@@ -189,7 +189,7 @@ def dots(ax, rows, family, key, seeds):
+                 ax.scatter([x], [y], s=42, color=c, edgecolor="white", linewidth=1.5, zorder=2)
+     ax.set_xticks([0, 1], [a, b])
+     ax.set_xlim(-0.4, 1.4)
+-    ax.set_ylim(bottom=0)
++    ax.set_ylim(0, 1.08 * ax.get_ylim()[1])
+     ax.grid(axis="x", visible=False)
+ 
+ 
+@@ -211,6 +211,33 @@ def physics_plot(rows, path):
+     plt.close(fig)
+ 
+ 
++NICE = {"opposing": "one job each,\nopposite ends", "repeated": "stream of jobs\nthrough the aisle", "obstruction": "a crate blocks\nthe aisle for 25 s",
++        "open": "open floor,\nno aisle"}
++
++
++def outcome_plot(rows, path):
++    """Jobs finished out of jobs released, summed over seeds."""
++    families = [f for f in dict.fromkeys(r["family"] for r in rows) if f != "dispatch"]
++    if not families:
++        return
++    fig, ax = plt.subplots(figsize=(7.4, 3.2))
++    for k, (arm, color, name) in enumerate((("baseline", ORANGE, "no coordinator"), ("guarded", BLUE, "FleetIQ coordinator"))):
++        for x, f in enumerate(families):
++            runs = [r for r in rows if r["family"] == f and r["arm"] == arm]
++            done, asked = sum(r["completed"] for r in runs), sum(r["released"] for r in runs)
++            at = x + (k - .5) * .3
++            ax.bar(at, 100 * done / asked, width=.27, color=color, label=name if x == 0 else None)
++            ax.text(at, 100 * done / asked + 2, f"{done}/{asked}", ha="center", fontsize=9, color=INK)
++    ax.set_xticks(range(len(families)), [NICE.get(f, f) for f in families])
++    ax.set_ylim(0, 112)
++    ax.set_yticks(range(0, 101, 25))
++    ax.set_ylabel("jobs finished, %")
++    ax.legend(frameon=False, loc="lower center", bbox_to_anchor=(.5, 1), ncol=2, fontsize=9)
++    fig.tight_layout()
++    fig.savefig(path, dpi=150)
++    plt.close(fig)
++
++
+ def mapf_section(run, out_dir):
+     data = json.loads((run / "results.json").read_text())
+     rows = data["summary"]
+@@ -281,6 +308,7 @@ def main():
+         (a.out / "physics_runs.json").write_text(json.dumps(rows, indent=1) + "\n")
+         lines += ["", "## (iii) and (ii-b) Gazebo runs", "", *physics_tables(rows)]
+         physics_plot(rows, a.out / "physics_pairs.png")
++        outcome_plot(rows, a.out / "jobs_finished.png")
+     (a.out / "TABLES.md").write_text("\n".join(lines) + "\n")
+     print("\n".join(lines))
+ 
+diff --git a/src/warehouse_fleet/CMakeLists.txt b/src/warehouse_fleet/CMakeLists.txt
+index 68ec7d8..a42a036 100644
+--- a/src/warehouse_fleet/CMakeLists.txt
++++ b/src/warehouse_fleet/CMakeLists.txt
+@@ -5,7 +5,7 @@ if(NOT CMAKE_BUILD_TYPE)
+ endif()
+ find_package(ament_cmake REQUIRED)
+ find_package(fleet_core REQUIRED)
+-foreach(dep rclcpp rclcpp_action nav2_msgs geometry_msgs tf2 tf2_ros warehouse_msgs)
++foreach(dep rclcpp rclcpp_action nav2_msgs geometry_msgs std_srvs tf2 tf2_ros warehouse_msgs)
+   find_package(${dep} REQUIRED)
+ endforeach()
+ foreach(node zone_coordinator robot_agent dispatcher schedule_node)
+@@ -13,7 +13,7 @@ foreach(node zone_coordinator robot_agent dispatcher schedule_node)
+   target_compile_features(${node} PRIVATE cxx_std_17)
+   target_compile_options(${node} PRIVATE -Wall -Wextra -Wpedantic)
+   target_link_libraries(${node} fleet_core::fleet_core)
+-  ament_target_dependencies(${node} rclcpp rclcpp_action nav2_msgs geometry_msgs tf2 tf2_ros warehouse_msgs)
++  ament_target_dependencies(${node} rclcpp rclcpp_action nav2_msgs geometry_msgs std_srvs tf2 tf2_ros warehouse_msgs)
+ endforeach()
+ install(TARGETS zone_coordinator robot_agent dispatcher schedule_node DESTINATION lib/${PROJECT_NAME})
+ ament_package()
+diff --git a/src/warehouse_fleet/package.xml b/src/warehouse_fleet/package.xml
+index 9fa03d9..f952c3a 100644
+--- a/src/warehouse_fleet/package.xml
++++ b/src/warehouse_fleet/package.xml
+@@ -11,6 +11,7 @@
+   <depend>nav2_msgs</depend>
+   <depend>rclcpp</depend>
+   <depend>rclcpp_action</depend>
++  <depend>std_srvs</depend>
+   <depend>tf2</depend>
+   <depend>tf2_ros</depend>
+   <depend>warehouse_msgs</depend>
+diff --git a/src/warehouse_fleet/src/robot_agent.cpp b/src/warehouse_fleet/src/robot_agent.cpp
+index bbcd945..b59a791 100644
+--- a/src/warehouse_fleet/src/robot_agent.cpp
++++ b/src/warehouse_fleet/src/robot_agent.cpp
+@@ -15,6 +15,7 @@
+ #include "nav2_msgs/action/navigate_to_pose.hpp"
+ #include "rclcpp/rclcpp.hpp"
+ #include "rclcpp_action/rclcpp_action.hpp"
++#include "std_srvs/srv/empty.hpp"
+ #include "tf2_ros/buffer.h"
+ #include "tf2_ros/transform_listener.h"
+ #include "warehouse_msgs/msg/fleet_event.hpp"
+@@ -71,6 +72,7 @@ class RobotAgent : public rclcpp::Node {
+         "/zone/state", rclcpp::QoS(1).reliable(), [this](const ZoneState& m) { zone_state_ = m; });
+     zone_client_ = create_client<ZoneCommand>("/zone/command");
+     navigate_ = rclcpp_action::create_client<Navigate>(this, "navigate_to_pose");
++    relocalize_ = create_client<std_srvs::srv::Empty>("request_nomotion_update");
+     assign_ = create_service<AssignJob>(
+         "assign_job", [this](const std::shared_ptr<AssignJob::Request> in,
+                              std::shared_ptr<AssignJob::Response> out) { accept(*in, *out); });
+@@ -259,6 +261,23 @@ class RobotAgent : public rclcpp::Node {
+                   : o == Occupancy::kInside ? Heartbeat::INSIDE
+                                             : Heartbeat::UNCERTAIN;
+     heartbeats_->publish(m);
++    refreshParkedEstimate(sigma_ > max_sigma_ || o == Occupancy::kUncertain);
++  }
++
++  /// AMCL only updates while the robot moves. A robot that parks with a poor estimate would stay
++  /// uncertain, and so block the aisle, for ever. Ask for single scan updates until it is good
++  /// enough. The uncertainty limit itself is never relaxed.
++  void refreshParkedEstimate(bool uncertain) {
++    if (!uncertain || nav_ != Nav::kNone || out_of_service_) {
++      refreshing_ = false;
++      return;
++    }
++    if ((now() - last_refresh_).seconds() < 1.0 || !relocalize_->service_is_ready()) return;
++    last_refresh_ = now();
++    if (!refreshing_) event("localization_refresh", "sigma " + std::to_string(sigma_));
++    refreshing_ = true;
++    relocalize_->prune_pending_requests();
++    relocalize_->async_send_request(std::make_shared<std_srvs::srv::Empty::Request>());
+   }
+ 
+   /// Body plus a fixed braking margin, independent of the covariance.
+@@ -471,6 +490,7 @@ class RobotAgent : public rclcpp::Node {
+   fleet_core::LegGate gate_;
+   std::string robot_, job_, last_job_, request_, leg_origin_, cancelled_job_, hold_west_, hold_east_;
+   bool guarded_ = true, has_zone_ = false, pose_valid_ = false, inside_ = false, released_ = false;
++  bool refreshing_ = false;
+   bool out_of_service_ = false, collected_ = false;
+   double clearance_ = 0.1, max_sigma_ = 0.12, sigma_ = 1.0;
+   int nav_attempts_ = 2, attempts_ = 0, rejections_ = 0, request_serial_ = 0;
+@@ -485,7 +505,7 @@ class RobotAgent : public rclcpp::Node {
+   Nav nav_ = Nav::kNone;
+   GoalHandle::SharedPtr goal_;
+   ZoneState zone_state_;
+-  rclcpp::Time last_command_{0, 0, RCL_ROS_TIME}, next_send_{0, 0, RCL_ROS_TIME},
++  rclcpp::Time last_command_{0, 0, RCL_ROS_TIME}, last_refresh_{0, 0, RCL_ROS_TIME}, next_send_{0, 0, RCL_ROS_TIME},
+       grant_time_{0, 0, RCL_ROS_TIME};
+   rclcpp::Clock wall_clock_{RCL_STEADY_TIME};
+   tf2_ros::Buffer tf_buffer_;
+@@ -496,6 +516,7 @@ class RobotAgent : public rclcpp::Node {
+   rclcpp::Subscription<ZoneState>::SharedPtr zone_state_sub_;
+   rclcpp::Client<ZoneCommand>::SharedPtr zone_client_;
+   rclcpp_action::Client<Navigate>::SharedPtr navigate_;
++  rclcpp::Client<std_srvs::srv::Empty>::SharedPtr relocalize_;
+   rclcpp::Service<AssignJob>::SharedPtr assign_;
+   rclcpp::Service<ExecuteLeg>::SharedPtr leg_service_;
+   rclcpp::TimerBase::SharedPtr timer_;
+diff --git a/tests/smoke/fault_gate.py b/tests/smoke/fault_gate.py
+index cdf5839..e3ca671 100755
+--- a/tests/smoke/fault_gate.py
++++ b/tests/smoke/fault_gate.py
+@@ -4,8 +4,10 @@
+ heartbeat   suspend the holder's agent for 15 s, then resume it
+ restart     kill the coordinator and start a new one while the aisle is occupied
+ obstructed  permanently close the aisle ahead of the holder
++uncertain   blur the position estimate of a robot that is parked outside, waiting for its turn
+ """
+ import json
++import math
+ import os
+ import signal
+ import subprocess
+@@ -13,6 +15,7 @@ import sys
+ from pathlib import Path
+ 
+ import yaml
++from geometry_msgs.msg import PoseWithCovarianceStamped
+ 
+ from navlib import Session
+ from observe import Observer
+@@ -37,7 +40,30 @@ def own_process(*needles):
+ class Fault(Observer):
+     kind, log, child, stage = "", {}, None, 0
+ 
++    def blur(self, now):
++        """AMCL only updates while the robot moves, so this estimate cannot improve by itself."""
++        waiting = [e["robot"] for e in self.events if e["source"] == "agent" and e["type"] == "waiting"]
++        if self.stage or len(set(waiting)) < 2:
++            return
++        robot = waiting[-1]
++        _, x, y, yaw = self.pose[robot][:4]
++        m = PoseWithCovarianceStamped()
++        m.header.frame_id = "map"
++        m.pose.pose.position.x, m.pose.pose.position.y = x, y
++        m.pose.pose.orientation.z, m.pose.pose.orientation.w = math.sin(yaw / 2), math.cos(yaw / 2)
++        m.pose.covariance[0] = m.pose.covariance[7] = 0.2 ** 2
++        m.pose.covariance[35] = 0.05 ** 2
++        self.initial = self.node.create_publisher(PoseWithCovarianceStamped, f"/{robot}/initialpose", 1)
++        self.message, self.stage = m, 1
++        self.log.update(robot=robot, injected=now)
++
+     def hook(self, now):
++        if self.kind == "uncertain":
++            self.blur(now)
++            if self.stage == 1 and self.initial.get_subscription_count():
++                self.initial.publish(self.message)
++                self.stage = 2
++            return
+         inside = [r for r, v in self.intervals.items() if now - v[-1][1] < 0.3 and self.holder == r]
+         if self.stage == 0 and inside:
+             self.log.update(robot=inside[0], injected=now)
+@@ -80,6 +106,9 @@ def judge(kind, r, log):
+         checks["generations_increase"] = [e["generation"] for e in grants] == sorted(
+             {e["generation"] for e in grants})
+         checks["recovers"] = len(r["completed_at_s"]) == 2
++    elif kind == "uncertain":
++        checks["blocked_while_uncertain"] = bool(blocked)
++        checks["recovers"] = len(r["completed_at_s"]) == 2
+     else:
+         checks["failure_reported"] = any(log["robot"] == e["robot"] and e["type"] == "failed" for e in r["events"])
+         checks["aisle_stays_closed"] = not any(e["t"] > t for e in grants)
+@@ -89,7 +118,7 @@ def judge(kind, r, log):
+ 
+ def main():
+     kind, path, out = sys.argv[1:4]
+-    if kind not in ("heartbeat", "restart", "obstructed"):
++    if kind not in ("heartbeat", "restart", "obstructed", "uncertain"):
+         sys.exit(__doc__)
+     watcher = Fault(yaml.safe_load(Path(path).read_text()), "guarded")
+     watcher.kind = kind
+diff --git b/tests/smoke/gazebo_view.config b/tests/smoke/gazebo_view.config
+new file mode 100644
+index 0000000..48138e9
+--- /dev/null
++++ b/tests/smoke/gazebo_view.config
+@@ -0,0 +1,37 @@
++<?xml version="1.0"?>
++<!-- Gazebo window with the 3D view only, looking down on the aisle. Used by viewers.sh. -->
++<window>
++  <width>1100</width>
++  <height>760</height>
++  <dialog_on_exit>false</dialog_on_exit>
++</window>
++<plugin filename="MinimalScene" name="3D View">
++  <gz-gui>
++    <title>3D View</title>
++    <property type="bool" key="showTitleBar">false</property>
++    <property type="string" key="state">docked</property>
++  </gz-gui>
++  <engine>ogre2</engine>
++  <scene>scene</scene>
++  <ambient_light>0.5 0.5 0.5</ambient_light>
++  <background_color>0.9 0.9 0.9</background_color>
++  <camera_pose>0 -6.5 9.5 0 0.98 1.5708</camera_pose>
++</plugin>
++<plugin filename="GzSceneManager" name="Scene Manager">
++  <gz-gui>
++    <property key="resizable" type="bool">false</property>
++    <property key="width" type="double">5</property>
++    <property key="height" type="double">5</property>
++    <property key="state" type="string">floating</property>
++    <property key="showTitleBar" type="bool">false</property>
++  </gz-gui>
++</plugin>
++<plugin filename="InteractiveViewControl" name="Interactive view control">
++  <gz-gui>
++    <property key="resizable" type="bool">false</property>
++    <property key="width" type="double">5</property>
++    <property key="height" type="double">5</property>
++    <property key="state" type="string">floating</property>
++    <property key="showTitleBar" type="bool">false</property>
++  </gz-gui>
++</plugin>
+diff --git a/tests/smoke/viewers.sh b/tests/smoke/viewers.sh
+index f7b33d4..3d6b5a8 100755
+--- a/tests/smoke/viewers.sh
++++ b/tests/smoke/viewers.sh
+@@ -14,9 +14,10 @@ post() { curl -s -m 5 -X POST -H 'content-type: application/json' -d "$1" $url/a
+ sleep 15
+ ffmpeg -loglevel error -y -f x11grab -video_size 1280x860 -i :97 -frames:v 1 "$out/rviz.png"
+ kill $v; sleep 3
+-timeout 24 gz sim -g >"$out/gzgui.log" 2>&1 & g=$!
+-sleep 18
+-ffmpeg -loglevel error -y -f x11grab -video_size 1280x860 -i :97 -frames:v 1 "$out/gazebo.png"
++timeout 40 gz sim -g --gui-config "$(dirname "$0")/gazebo_view.config" >"$out/gzgui.log" 2>&1 & g=$!
++for k in 1 2 3 4 5 6; do  # several moments, so that one shows the aisle in use
++  sleep 5; ffmpeg -loglevel error -y -f x11grab -video_size 1100x760 -i :97 -frames:v 1 "$out/gazebo_$k.png"
++done
+ curl -s -m 5 $url/api/status | tee -a "$out/dashboard.out"; echo
+ for _ in $(seq 60); do
+   curl -s -m 5 "$url/api/events" >"$out/events.json"

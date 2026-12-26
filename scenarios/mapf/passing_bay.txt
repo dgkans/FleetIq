@@ -1,0 +1,8 @@
+fleetiq-instance 1
+// Opposing traffic in a single lane with one bay.
+name passing_bay
+grid 7 2 1.0
+.......
+###b###
+agent r1 0,0 6,0
+agent r2 6,0 0,0

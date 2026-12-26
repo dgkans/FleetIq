@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.22)
+project(warehouse_bringup NONE)
+find_package(ament_cmake REQUIRED)
+install(DIRECTORY launch config maps rviz DESTINATION share/${PROJECT_NAME})
+install(PROGRAMS scripts/activate_nodes.py DESTINATION lib/${PROJECT_NAME})
+ament_package()

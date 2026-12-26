@@ -1,0 +1,200 @@
+# Nav2 1.3 (Jazzy) parameters for one robot. ROBOT is replaced by the robot name at launch.
+# The same file is used in every experimental arm.
+amcl:
+  ros__parameters:
+    use_sim_time: true
+    global_frame_id: map
+    odom_frame_id: ROBOT/odom
+    base_frame_id: ROBOT/base_link
+    scan_topic: scan
+    map_topic: /map
+    robot_model_type: nav2_amcl::DifferentialMotionModel
+    laser_model_type: likelihood_field
+    laser_min_range: 0.08
+    laser_max_range: 8.0
+    laser_likelihood_max_dist: 2.0
+    max_beams: 90
+    min_particles: 500
+    max_particles: 2000
+    sigma_hit: 0.1
+    z_hit: 0.8
+    z_rand: 0.2
+    alpha1: 0.1
+    alpha2: 0.1
+    alpha3: 0.1
+    alpha4: 0.1
+    update_min_d: 0.10
+    update_min_a: 0.10
+    transform_tolerance: 0.5
+    set_initial_pose: true
+planner_server:
+  ros__parameters:
+    use_sim_time: true
+    planner_plugins: [GridBased]
+    GridBased:
+      plugin: nav2_navfn_planner::NavfnPlanner
+      tolerance: 0.10       # an unreachable goal must fail instead of being moved
+      use_astar: false
+      allow_unknown: false
+controller_server:
+  ros__parameters:
+    use_sim_time: true
+    odom_topic: odometry/filtered
+    controller_frequency: 10.0
+    failure_tolerance: 0.5
+    progress_checker_plugins: [progress_checker]
+    goal_checker_plugins: [goal_checker]
+    controller_plugins: [FollowPath]
+    progress_checker:
+      plugin: nav2_controller::PoseProgressChecker
+      required_movement_radius: 0.25
+      required_movement_angle: 0.4
+      movement_time_allowance: 10.0
+    goal_checker:
+      plugin: nav2_controller::SimpleGoalChecker
+      xy_goal_tolerance: 0.12
+      yaw_goal_tolerance: 0.15
+      stateful: true
+    FollowPath:
+      # DWB can stall at zero speed when a short path starts behind the robot, so the shim first
+      # turns toward the path and then hands over to DWB.
+      plugin: nav2_rotation_shim_controller::RotationShimController
+      primary_controller: dwb_core::DWBLocalPlanner
+      angular_dist_threshold: 0.785
+      angular_disengage_threshold: 0.39
+      forward_sampling_distance: 0.4
+      rotate_to_heading_angular_vel: 0.8
+      max_angular_accel: 3.0
+      simulate_ahead_time: 1.0
+      rotate_to_goal_heading: true  # otherwise shim and DWB fight over the heading at the goal
+      min_vel_x: 0.0        # never reverse: the scanner cannot see behind the robot
+      max_vel_x: 0.40
+      max_vel_theta: 1.0
+      min_speed_xy: 0.0
+      max_speed_xy: 0.40
+      acc_lim_x: 1.0
+      acc_lim_theta: 3.0
+      decel_lim_x: -1.5
+      decel_lim_theta: -3.0
+      vx_samples: 15
+      vtheta_samples: 21
+      sim_time: 1.5
+      linear_granularity: 0.05
+      angular_granularity: 0.05
+      transform_tolerance: 0.3
+      # Tighter than the goal checker's 0.12 m, which decides when the shim takes over at the goal.
+      # With equal values both could steer at the edge of the tolerance and swing back and forth.
+      xy_goal_tolerance: 0.07
+      trans_stopped_velocity: 0.1
+      short_circuit_trajectory_evaluation: true
+      critics: [RotateToGoal, Oscillation, ObstacleFootprint, GoalAlign, PathAlign, PathDist, GoalDist]
+      ObstacleFootprint.scale: 0.02
+      PathAlign.scale: 32.0
+      PathAlign.forward_point_distance: 0.1
+      GoalAlign.scale: 24.0
+      GoalAlign.forward_point_distance: 0.1
+      PathDist.scale: 32.0
+      GoalDist.scale: 24.0
+      RotateToGoal.scale: 32.0
+      RotateToGoal.slowing_factor: 5.0
+      RotateToGoal.lookahead_time: -1.0
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      use_sim_time: true
+      global_frame: ROBOT/odom
+      robot_base_frame: ROBOT/base_link
+      rolling_window: true
+      width: 3
+      height: 3
+      resolution: 0.05
+      update_frequency: 5.0
+      publish_frequency: 2.0
+      transform_tolerance: 0.3
+      footprint: "[[0.25, 0.23], [0.25, -0.23], [-0.25, -0.23], [-0.25, 0.23]]"
+      plugins: [obstacle_layer, inflation_layer]
+      obstacle_layer: &obstacles
+        plugin: nav2_costmap_2d::ObstacleLayer
+        observation_sources: scan
+        scan:
+          topic: /ROBOT/scan
+          data_type: LaserScan
+          marking: true
+          clearing: true
+          inf_is_valid: true
+          max_obstacle_height: 1.0
+          obstacle_max_range: 3.0
+          raytrace_max_range: 4.0
+      inflation_layer: &inflation
+        plugin: nav2_costmap_2d::InflationLayer
+        inflation_radius: 0.45
+        cost_scaling_factor: 5.0
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      use_sim_time: true
+      global_frame: map
+      robot_base_frame: ROBOT/base_link
+      resolution: 0.05
+      update_frequency: 2.0
+      publish_frequency: 1.0
+      transform_tolerance: 0.3
+      track_unknown_space: true
+      footprint: "[[0.25, 0.23], [0.25, -0.23], [-0.25, -0.23], [-0.25, 0.23]]"
+      plugins: [static_layer, obstacle_layer, inflation_layer]
+      static_layer:
+        plugin: nav2_costmap_2d::StaticLayer
+        map_topic: /map
+        map_subscribe_transient_local: true
+      obstacle_layer: *obstacles
+      inflation_layer: *inflation
+behavior_server:
+  ros__parameters:
+    use_sim_time: true
+    local_costmap_topic: local_costmap/costmap_raw
+    global_costmap_topic: global_costmap/costmap_raw
+    local_footprint_topic: local_costmap/published_footprint
+    global_footprint_topic: global_costmap/published_footprint
+    behavior_plugins: [spin, wait]
+    spin: {plugin: nav2_behaviors::Spin}
+    wait: {plugin: nav2_behaviors::Wait}
+    local_frame: ROBOT/odom
+    global_frame: map
+    robot_base_frame: ROBOT/base_link
+    transform_tolerance: 0.3
+    max_rotational_vel: 0.8
+    min_rotational_vel: 0.3
+bt_navigator:
+  ros__parameters:
+    use_sim_time: true
+    global_frame: map
+    robot_base_frame: ROBOT/base_link
+    odom_topic: odometry/filtered
+    transform_tolerance: 0.3
+    default_nav_to_pose_bt_xml: NAVIGATE_XML
+    navigators: [navigate_to_pose]
+    navigate_to_pose: {plugin: "nav2_bt_navigator::NavigateToPoseNavigator"}
+    default_server_timeout: 200
+    wait_for_service_timeout: 2000
+    error_code_names: [compute_path_error_code, follow_path_error_code]
+collision_monitor:
+  ros__parameters:
+    use_sim_time: true
+    base_frame_id: ROBOT/base_link
+    odom_frame_id: ROBOT/odom
+    cmd_vel_in_topic: cmd_vel_nav
+    cmd_vel_out_topic: cmd_vel
+    state_topic: collision_monitor_state
+    transform_tolerance: 0.3
+    source_timeout: 1.0
+    stop_pub_timeout: 2.0
+    polygons: [FootprintApproach]
+    FootprintApproach:
+      type: polygon
+      action_type: approach
+      footprint_topic: local_costmap/published_footprint
+      time_before_collision: 0.8
+      simulation_time_step: 0.1
+      min_points: 4
+    observation_sources: [scan]
+    scan: {type: scan, topic: scan}

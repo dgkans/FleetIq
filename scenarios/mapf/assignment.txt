@@ -1,0 +1,9 @@
+fleetiq-instance 1
+// r1 (first in order) grabs the job that r2 needed; optimal matching swaps them.
+name assignment
+grid 9 1 1.0
+.........
+robot r1 4,0
+robot r2 0,0
+job j1 2,0 3,0
+job j2 7,0 8,0

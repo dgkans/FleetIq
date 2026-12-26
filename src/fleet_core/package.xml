@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>fleet_core</name>
+  <version>0.1.0</version>
+  <description>ROS-independent C++17 fleet assignment and multi-agent path planning.</description>
+  <maintainer email="maintainer@example.com">FleetIQ maintainer</maintainer>
+  <license>TODO: license to be chosen by the project owner</license>
+  <buildtool_depend>cmake</buildtool_depend>
+  <test_depend>libgtest-dev</test_depend>
+  <export><build_type>cmake</build_type></export>
+</package>

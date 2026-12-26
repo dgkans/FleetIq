@@ -1,0 +1,14 @@
+# Submit or cancel one transport mission. Safe to repeat with the same content.
+uint8 SUBMIT=0
+uint8 CANCEL=1
+uint8 command
+string job_id
+string pickup
+string dropoff
+float64 deadline_s    # on the fleet clock (seconds since scenario start); 0 = none
+---
+uint8 ACCEPTED=0
+uint8 ALREADY_KNOWN=1
+uint8 REFUSED=2
+uint8 result
+string reason

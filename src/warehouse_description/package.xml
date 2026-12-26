@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>warehouse_description</name>
+  <version>0.1.0</version>
+  <description>Robot model, warehouse layouts and generated Gazebo Harmonic worlds.</description>
+  <maintainer email="maintainer@example.com">FleetIQ maintainer</maintainer>
+  <license>TODO: license to be chosen by the project owner</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>xacro</exec_depend>
+  <test_depend>ament_cmake_pytest</test_depend>
+  <test_depend>python3-yaml</test_depend>
+  <test_depend>xacro</test_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

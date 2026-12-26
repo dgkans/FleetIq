@@ -1,0 +1,13 @@
+fleetiq-instance 1
+// Two routes through one shared intersection.
+name crossing
+grid 7 7 1.0
+###.###
+###.###
+###.###
+.......
+###.###
+###.###
+###.###
+agent r1 0,3 6,3
+agent r2 3,0 3,6

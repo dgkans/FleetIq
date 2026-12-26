@@ -1,0 +1,26 @@
+# The part of the project that is reproducible without graphics: builds, unit tests, generated files
+# and the planner comparison. Gazebo gates and benchmarks are not run here.
+name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y cmake g++ libgtest-dev python3-pytest python3-yaml python3-matplotlib python3-fastapi python3-httpx
+      - run: ./fleetiq build-core && ./fleetiq test-core
+      - run: cmake -S src/fleet_core -B build/san -DFLEET_CORE_SANITIZE=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo && cmake --build build/san -j2 && ctest --test-dir build/san --output-on-failure
+      - run: ./fleetiq mapf-demo
+      - run: python3 scripts/bench_scenarios.py --check
+      - run: python3 -m pytest -q tests --ignore=tests/launch
+  ros:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base-noble
+    steps:
+      - uses: actions/checkout@v4
+      - run: apt-get update && rosdep update && rosdep install --from-paths src --ignore-src -y --rosdistro jazzy
+      - run: apt-get install -y python3-pytest python3-numpy python3-matplotlib python3-httpx libgtest-dev
+      - shell: bash
+        run: ./fleetiq build && ./fleetiq test

@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# Root command wrapper. Uses at most two compiler jobs.
+set -euo pipefail
+cd "$(dirname "$(readlink -f "$0")")"
+case "${1:-help}" in
+  doctor) scripts/doctor.sh ;;
+  build-core)
+    cmake -S src/fleet_core -B build/core && cmake --build build/core -j2 ;;
+  test-core) ctest --test-dir build/core --output-on-failure -j4 ;;
+  mapf-demo)
+    out="runs/mapf-demo-$(date +%Y%m%d-%H%M%S)"; mkdir -p "$out"
+    for f in crossing passing_bay priority_trap no_escape; do
+      build/core/fleetiq_plan solve "scenarios/mapf/$f.txt" --horizon 32 \
+        --solvers independent,prioritized,cbs,oracle --out "$out/$f.json"
+      python3 scripts/replay_html.py "$out/$f.json" "$out/$f.html"
+    done
+    build/core/fleetiq_plan assign scenarios/mapf/assignment.txt | tee "$out/assignment.json"
+    echo "wrote $out" ;;
+  mapf-bench) shift
+    python3 scripts/mapf_benchmark.py --out "runs/mapf-bench-$(date +%Y%m%d-%H%M%S)" "$@" ;;
+  build) set +u; source /opt/ros/jazzy/setup.bash; set -u
+    MAKEFLAGS=-j2 colcon build --executor sequential ;;
+  test) "$0" build-core && "$0" test-core; set +u; source /opt/ros/jazzy/setup.bash; set -u
+    colcon test --packages-select warehouse_description && colcon test-result
+    set +u; source install/setup.bash; set -u
+    python3 -m pytest -q -p no:cacheprovider tests --ignore=tests/launch && python3 scripts/check_roadmap.py aisle ;;
+  demo) # ./fleetiq demo guarded|baseline [scenario]
+    scripts/run_scenario.sh "scenarios/physics/${3:-contested}.yaml" "${2:-guarded}" "runs/demo-$(date +%Y%m%d-%H%M%S)" ;;
+  planned) # ./fleetiq planned [nominal|delay]   planner's own schedule in Gazebo, bag checked offline
+    k=${2:-delay}; out="runs/planned-$(date +%Y%m%d-%H%M%S)"; mkdir -p "$out"; sc="$PWD/scenarios/physics/planned_swap.yaml"
+    tests/smoke/with_launch.sh "$out/$k.log" "warehouse_bringup fleet.launch.py scenario:=$sc mode:=guarded truth:=true speed:=2.0" \
+      python3 tests/smoke/schedule_gate.py "$k" "$sc" "$out/$k.json" "$out/$k-bag"
+    set +u; source /opt/ros/jazzy/setup.bash; source install/setup.bash; set -u
+    python3 scripts/check_events.py "$out/$k-bag"; echo "wrote $out" ;;
+  nav) # ./fleetiq nav [stations|blocked|turnaround]   single-robot navigation gate
+    k=${2:-stations}; out="runs/nav-$(date +%Y%m%d-%H%M%S)"; mkdir -p "$out"
+    tests/smoke/with_launch.sh "$out/$k.log" "warehouse_bringup nav.launch.py truth:=true speed:=2.0" \
+      python3 tests/smoke/m2_gate.py "$k" "$out/$k.json" ;;
+  faults) out="runs/faults-$(date +%Y%m%d-%H%M%S)"; mkdir -p "$out"; sc="$PWD/scenarios/physics/contested_short.yaml"
+    for k in heartbeat restart obstructed uncertain; do
+      tests/smoke/with_launch.sh "$out/$k.log" "warehouse_bringup fleet.launch.py scenario:=$sc mode:=guarded truth:=true speed:=2.0" \
+        python3 tests/smoke/fault_gate.py $k "$sc" "$out/$k.json"
+    done ;;
+  jobs|three-robots) # deadlines, cancellation, reassignment | a third robot
+    if [ "$1" = three-robots ]; then scripts/run_scenario.sh scenarios/physics/three_robots.yaml guarded "runs/three-$(date +%Y%m%d-%H%M%S)"; exit; fi
+    out="runs/jobs-$(date +%Y%m%d-%H%M%S)"; mkdir -p "$out"; sc="$PWD/scenarios/physics/job_control.yaml"
+    tests/smoke/with_launch.sh "$out/jobs.log" "warehouse_bringup fleet.launch.py scenario:=$sc mode:=guarded truth:=true speed:=2.0" \
+      python3 tests/smoke/jobs_gate.py "$sc" "$out/jobs.json" ;;
+  gates) scripts/gates.sh "runs/gates-$(date +%Y%m%d-%H%M%S)" ;;
+  map) # ./fleetiq map aisle|open   record a new map with SLAM; the saved one is not replaced
+    l=${2:?aisle or open}; out="runs/map-$(date +%Y%m%d-%H%M%S)"; mkdir -p "$out"
+    tests/smoke/with_launch.sh "$out/$l.log" "warehouse_bringup mapping.launch.py layout:=$l speed:=2.0" \
+      python3 scripts/map_route.py "$l" "$out/$l" && python3 scripts/check_map.py "$l" "$out/$l.yaml" ;;
+  up) # ./fleetiq up   live fleet that waits for missions; stop with Ctrl-C
+    set +u; source /opt/ros/jazzy/setup.bash; source install/setup.bash; set -u; export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-42}"
+    ros2 launch warehouse_bringup fleet.launch.py "scenario:=$PWD/scenarios/physics/interactive.yaml" ;;
+  view|dashboard) # attach to "up" from a second terminal
+    set +u; source /opt/ros/jazzy/setup.bash; source install/setup.bash; set -u; export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-42}" ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+    if [ "$1" = view ]; then ros2 launch warehouse_tools view.launch.py
+    else echo "open http://127.0.0.1:8050 (Ctrl-C to stop)"; ros2 run warehouse_tools dashboard.py; fi ;;
+  bench-smoke) # one development pair, about 3 minutes
+    out="runs/bench-smoke-$(date +%Y%m%d-%H%M%S)"
+    python3 scripts/benchmark.py run dev "$out" --families opposing --seeds 2 && python3 scripts/bench_report.py "$out/report" --physics "$out" ;;
+  bench-full) # frozen held-out benchmark, about 1.5 hours; refuses to run if anything changed
+    out="runs/heldout-$(date +%Y%m%d-%H%M%S)"
+    python3 scripts/benchmark.py run heldout "$out" && python3 scripts/bench_report.py "$out/report" --physics "$out" ;;
+  report) shift; python3 scripts/bench_report.py "$@" ;;
+  replay) shift; python3 scripts/render_replay.py "$@" ;;
+  launch-test) set +u; source /opt/ros/jazzy/setup.bash; source install/setup.bash; set -u
+    python3 -m pytest -q -p no:cacheprovider tests/launch ;;
+  *) [ "${1:-help}" = help ] || echo "unknown command: $1"
+     cat <<'HELP'
+usage: ./fleetiq COMMAND
+  doctor | build | test | launch-test             environment, build, unit tests, simulation smoke test
+  demo [guarded|baseline] [scenario]              two robots, one aisle
+  planned [delay|nominal]                         the planner's own schedule, with replanning
+  jobs | three-robots | faults                    job control, a third robot, failure injection
+  nav [stations|blocked|turnaround]               single-robot navigation
+  gates                                           every physics check, about 8 minutes
+  up, then in other terminals: view | dashboard   live fleet, RViz, browser
+  map aisle|open                                  record a new map with SLAM
+  build-core | test-core | mapf-demo | mapf-bench planning library only, no ROS needed
+  bench-smoke | bench-full | report | replay      benchmark (minutes | hours), tables, video
+HELP
+     [ "${1:-help}" = help ] || exit 2 ;;
+esac

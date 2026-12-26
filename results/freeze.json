@@ -1,0 +1,25 @@
+{
+ "date": "2026-12-23",
+ "sha256": {
+  "source": "22fdbc5e08093aa0eecf0917f41a28bd248525a0e51bc5b0d58469d6afafc7b2",
+  "binaries": "03e225e283641ae06f664c547bcd75898e2d901cb6f6f2024afff3ccc178151e",
+  "scenarios": "512e73ae7c1f3fc170c094c11723b692ca1e74a2670bb86a143fcc3360291794",
+  "maps": "92025b83c6c33ee93bc09f8ed383a1527b86f934bdef7d6d68d44b0bcc0c4152",
+  "nav_parameters": "b43f6aec21c51966c2a2f6920b7bc887da8aba26152814d63b808cadb6e5d161"
+ },
+ "heldout_seeds": [
+  101,
+  102,
+  103,
+  104,
+  105
+ ],
+ "speed": 2.0,
+ "versions": [
+  "ros-jazzy-gz-sim-vendor 0.0.14-1noble.20261212.053946",
+  "ros-jazzy-navigation2 1.3.14-1noble.20261215.184912",
+  "ros-jazzy-rmw-fastrtps-cpp 8.4.6-1noble.20261212.062637",
+  "ros-jazzy-robot-localization 3.8.4-1noble.20261212.230839",
+  "ros-jazzy-ros-gz-sim 1.0.25-1noble.20261212.160522"
+ ]
+}

@@ -1,0 +1,9 @@
+builtin_interfaces/Time stamp
+string holder
+string request_id
+uint64 generation
+bool blocked
+string block_reason
+string[] queue
+string[] robots
+string[] phases

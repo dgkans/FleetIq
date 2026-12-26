@@ -1,0 +1,8 @@
+# Give one job to a robot, or ask for it back. Safe to repeat.
+bool cancel       # give back job_id; refused once the load is on board or the robot is in the aisle
+string job_id
+string pickup
+string dropoff
+---
+bool accepted
+string reason

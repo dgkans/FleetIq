@@ -1,0 +1,10 @@
+# The multi-agent planner's own schedule: the robots exchange sides through the aisle.
+name: planned_swap
+layout: aisle
+robots: [r1, r2]
+horizon_s: 260
+mission:
+  id: swap-1
+  planner: cbs
+  starts: {r1: W1, r2: E2}
+  goals: {r1: E2, r2: W1}

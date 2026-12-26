@@ -1,0 +1,10 @@
+# Deadlines, cancellation, online submission and reassignment on the open floor. r1 is boxed in by
+# the test, so its uncollected job must move to r2.
+name: job_control
+layout: open
+robots: [r1, r2]
+assignment: hungarian
+horizon_s: 280
+jobs:
+  - {id: expires, pickup: E1, dropoff: W2, release: 0, deadline: 6}
+  - {id: moves, pickup: W1, dropoff: E1, release: 0}

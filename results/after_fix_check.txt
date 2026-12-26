@@ -1,0 +1,41 @@
+obstruction_203 rc 0
+obstruction_201 rc 0
+obstruction_202 rc 0
+obstruction_206 rc 0
+obstruction_205 rc 0
+obstruction_204 rc 0
+obstruction_209 rc 0
+obstruction_208 rc 0
+obstruction_207 rc 0
+obstruction_210 rc 4
+repeated_202 rc 0
+repeated_201 rc 0
+repeated_203 rc 0
+repeated_205 rc 0
+repeated_204 rc 0
+repeated_206 rc 0
+repeated_208 rc 0
+repeated_207 rc 0
+repeated_209 rc 0
+repeated_210 rc 0
+obstruction_201   jobs 2/2   longest wait  39.9 s, still waiting at end   0.0 s, both in aisle 0, contacts 0, refreshes 1, failed 0
+obstruction_202   jobs 2/2   longest wait  44.1 s, still waiting at end   0.0 s, both in aisle 0, contacts 0, refreshes 0, failed 0
+obstruction_203   jobs 2/2   longest wait  37.7 s, still waiting at end   0.0 s, both in aisle 0, contacts 0, refreshes 0, failed 0
+obstruction_204   jobs 2/2   longest wait  43.3 s, still waiting at end   0.0 s, both in aisle 0, contacts 0, refreshes 1, failed 0
+obstruction_205   jobs 2/2   longest wait  52.9 s, still waiting at end   0.0 s, both in aisle 0, contacts 0, refreshes 0, failed 0
+obstruction_206   jobs 2/2   longest wait  41.0 s, still waiting at end   0.0 s, both in aisle 0, contacts 0, refreshes 1, failed 0
+obstruction_207   jobs 2/2   longest wait  41.7 s, still waiting at end   0.0 s, both in aisle 0, contacts 0, refreshes 1, failed 0
+obstruction_208   jobs 2/2   longest wait  48.7 s, still waiting at end   0.0 s, both in aisle 0, contacts 0, refreshes 0, failed 0
+obstruction_209   jobs 2/2   longest wait  43.2 s, still waiting at end   0.0 s, both in aisle 0, contacts 0, refreshes 1, failed 0
+obstruction_210   jobs 2/2   longest wait  47.4 s, still waiting at end   0.0 s, both in aisle 0, contacts 0, refreshes 0, failed 0
+repeated_201      jobs 5/10  longest wait  27.5 s, still waiting at end   0.0 s, both in aisle 0, contacts 0, refreshes 0, failed 0
+repeated_202      jobs 5/10  longest wait  23.0 s, still waiting at end   0.0 s, both in aisle 0, contacts 0, refreshes 0, failed 0
+repeated_203      jobs 5/10  longest wait  15.9 s, still waiting at end   0.0 s, both in aisle 0, contacts 0, refreshes 0, failed 0
+repeated_204      jobs 5/10  longest wait  27.4 s, still waiting at end   0.0 s, both in aisle 0, contacts 0, refreshes 0, failed 0
+repeated_205      jobs 5/10  longest wait  13.6 s, still waiting at end   0.5 s, both in aisle 0, contacts 0, refreshes 0, failed 0
+repeated_206      jobs 5/10  longest wait  30.9 s, still waiting at end   0.0 s, both in aisle 0, contacts 0, refreshes 0, failed 0
+repeated_207      jobs 5/10  longest wait  10.4 s, still waiting at end   0.0 s, both in aisle 0, contacts 0, refreshes 0, failed 0
+repeated_208      jobs 5/10  longest wait  24.3 s, still waiting at end   0.0 s, both in aisle 0, contacts 0, refreshes 0, failed 0
+repeated_209      jobs 4/10  longest wait  23.8 s, still waiting at end   0.0 s, both in aisle 0, contacts 0, refreshes 1, failed 0
+repeated_210      jobs 5/10  longest wait  15.8 s, still waiting at end   0.0 s, both in aisle 0, contacts 0, refreshes 0, failed 0
+runs 20 problems 0

@@ -1,0 +1,19 @@
+# Private / local-only material
+FleetIQ_Master_Prompt*.md
+CHECKPOINT.md
+PROJECT_EXPLAINER.md
+private/
+*:Zone.Identifier
+
+# Build outputs, logs, recordings
+build/
+install/
+log/
+runs/
+*.mcap
+*.db3
+core.*
+__pycache__/
+*.pyc
+.pytest_cache/
+.vscode/

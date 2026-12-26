@@ -1,0 +1,8 @@
+# No preset jobs: missions come from the dashboard or the /fleet/mission service.
+name: interactive
+layout: aisle
+robots: [r1, r2]
+assignment: hungarian
+keep_open: true
+horizon_s: 3600
+jobs: []

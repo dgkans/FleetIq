@@ -1,0 +1,31 @@
+fleetiq-graph 1
+// Generated from config/layouts.yaml (aisle); do not edit.
+vertex W1 -4.8 2.4
+vertex W2 -4.8 -2.6
+vertex E1 4.8 2.4
+vertex E2 4.8 -2.6
+vertex west_hold -2.7 2.2 bay
+vertex east_hold 2.7 -2.2 bay
+vertex west_gate -3.0 0.0
+vertex east_gate 3.0 0.0
+vertex west_exit -4.1 0.0
+vertex east_exit 4.1 0.0
+vertex west_low -2.7 -2.3
+vertex east_high 2.7 2.2
+vertex aisle 0.0 0.0
+edge W1 west_hold
+edge W1 west_exit
+edge W2 west_exit
+edge W2 west_low
+edge west_hold west_gate
+edge west_low west_gate
+edge west_exit west_gate
+edge west_gate aisle
+edge aisle east_gate
+edge E1 east_high
+edge E1 east_exit
+edge E2 east_exit
+edge E2 east_hold
+edge east_high east_gate
+edge east_hold east_gate
+edge east_exit east_gate

@@ -1,0 +1,207 @@
+Panels:
+- Class: rviz_common/Displays
+  Name: Displays
+- Class: rviz_common/Views
+  Name: Views
+Visualization Manager:
+  Displays:
+  - Class: rviz_default_plugins/Grid
+    Name: Grid
+    Enabled: false
+  - Class: rviz_default_plugins/Map
+    Name: Map
+    Enabled: true
+    Alpha: 0.8
+    Topic:
+      Value: /map
+      Depth: 1
+      Durability Policy: Transient Local
+      History Policy: Keep Last
+      Reliability Policy: Reliable
+    Update Topic:
+      Value: /map_updates
+      Depth: 5
+      Durability Policy: Volatile
+      History Policy: Keep Last
+      Reliability Policy: Reliable
+    Use Timestamp: false
+  - Class: rviz_default_plugins/MarkerArray
+    Name: Aisle, goals and names
+    Enabled: true
+    Topic:
+      Value: /fleet/markers
+      Depth: 5
+      Durability Policy: Volatile
+      History Policy: Keep Last
+      Reliability Policy: Reliable
+    Namespaces: {}
+  - Class: rviz_common/Group
+    Name: r1
+    Enabled: true
+    Displays:
+    - Class: rviz_default_plugins/LaserScan
+      Name: Laser scan
+      Enabled: true
+      Topic:
+        Value: /r1/scan
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Best Effort
+      Color Transformer: FlatColor
+      Color: 37; 125; 224
+      Size (m): 0.04
+      Style: Flat Squares
+    - Class: rviz_default_plugins/Path
+      Name: Global path
+      Enabled: true
+      Topic:
+        Value: /r1/plan
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+      Color: 37; 125; 224
+      Line Style: Billboards
+      Line Width: 0.04
+    - Class: rviz_default_plugins/Polygon
+      Name: Footprint
+      Enabled: true
+      Topic:
+        Value: /r1/local_costmap/published_footprint
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+      Color: 37; 125; 224
+    - Class: rviz_default_plugins/RobotModel
+      Name: Model
+      Enabled: true
+      Description Source: Topic
+      Description Topic:
+        Value: /r1/robot_description
+        Depth: 1
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+      TF Prefix: ''
+  - Class: rviz_common/Group
+    Name: r2
+    Enabled: true
+    Displays:
+    - Class: rviz_default_plugins/LaserScan
+      Name: Laser scan
+      Enabled: true
+      Topic:
+        Value: /r2/scan
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Best Effort
+      Color Transformer: FlatColor
+      Color: 244; 114; 48
+      Size (m): 0.04
+      Style: Flat Squares
+    - Class: rviz_default_plugins/Path
+      Name: Global path
+      Enabled: true
+      Topic:
+        Value: /r2/plan
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+      Color: 244; 114; 48
+      Line Style: Billboards
+      Line Width: 0.04
+    - Class: rviz_default_plugins/Polygon
+      Name: Footprint
+      Enabled: true
+      Topic:
+        Value: /r2/local_costmap/published_footprint
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+      Color: 244; 114; 48
+    - Class: rviz_default_plugins/RobotModel
+      Name: Model
+      Enabled: true
+      Description Source: Topic
+      Description Topic:
+        Value: /r2/robot_description
+        Depth: 1
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+      TF Prefix: ''
+  - Class: rviz_common/Group
+    Name: r3
+    Enabled: true
+    Displays:
+    - Class: rviz_default_plugins/LaserScan
+      Name: Laser scan
+      Enabled: true
+      Topic:
+        Value: /r3/scan
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Best Effort
+      Color Transformer: FlatColor
+      Color: 0; 184; 148
+      Size (m): 0.04
+      Style: Flat Squares
+    - Class: rviz_default_plugins/Path
+      Name: Global path
+      Enabled: true
+      Topic:
+        Value: /r3/plan
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+      Color: 0; 184; 148
+      Line Style: Billboards
+      Line Width: 0.04
+    - Class: rviz_default_plugins/Polygon
+      Name: Footprint
+      Enabled: true
+      Topic:
+        Value: /r3/local_costmap/published_footprint
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+      Color: 0; 184; 148
+    - Class: rviz_default_plugins/RobotModel
+      Name: Model
+      Enabled: true
+      Description Source: Topic
+      Description Topic:
+        Value: /r3/robot_description
+        Depth: 1
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+      TF Prefix: ''
+  Global Options:
+    Background Color: 250; 250; 250
+    Fixed Frame: map
+    Frame Rate: 15
+  Tools:
+  - Class: rviz_default_plugins/MoveCamera
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Name: Current View
+      Angle: 0
+      Scale: 75
+      X: 0
+      Y: 0.3
+      Target Frame: map
+Window Geometry:
+  Width: 1280
+  Height: 860
+  Hide Left Dock: true
+  Hide Right Dock: true

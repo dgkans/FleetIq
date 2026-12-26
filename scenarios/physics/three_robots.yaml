@@ -1,0 +1,11 @@
+# Two robots queue on the west side while one comes from the east.
+name: three_robots
+layout: aisle
+robots: [r1, r2, r3]
+assignment: fixed
+horizon_s: 280
+holds: {r3: [west_low, east_high]}
+jobs:
+  - {id: j1, robot: r1, pickup: W1, dropoff: E1, release: 0}
+  - {id: j2, robot: r2, pickup: E2, dropoff: W1, release: 0}
+  - {id: j3, robot: r3, pickup: W2, dropoff: E2, release: 0}

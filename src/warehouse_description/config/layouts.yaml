@@ -1,0 +1,70 @@
+# Single source for geometry. Metres and radians; world frame = map frame by design.
+# Boxes are [name, centre_x, centre_y, size_x, size_y] and stand on the floor.
+robot:
+  length: 0.50
+  width: 0.46
+wall_height: 0.6
+common_boxes: &common
+  - [wall_north, 0.0, 4.05, 12.2, 0.1]
+  - [wall_south, 0.0, -4.05, 12.2, 0.1]
+  - [wall_east, 6.05, 0.0, 0.1, 8.0]
+  - [wall_west, -6.05, 0.0, 0.1, 8.0]
+  # Deliberately asymmetric shelves so that localization is not ambiguous.
+  - [shelf_nw, -3.9, 3.65, 1.2, 0.5]
+  - [shelf_w, -5.75, 0.3, 0.4, 1.4]
+  - [shelf_se, 4.2, -3.65, 1.6, 0.5]
+  - [shelf_e, 5.8, 0.6, 0.3, 0.9]
+  - [shelf_ne, 3.1, 3.6, 0.6, 0.6]
+stations: &stations
+  W1: [-4.8, 2.4, 3.1416]
+  W2: [-4.8, -2.6, 3.1416]
+  E1: [4.8, 2.4, 0.0]
+  E2: [4.8, -2.6, 0.0]
+  west_hold: [-2.7, 2.2, -1.5708]
+  east_hold: [2.7, -2.2, 1.5708]
+  west_gate: [-3.0, 0.0, 0.0]
+  east_gate: [3.0, 0.0, 3.1416]
+  west_exit: [-4.1, 0.0, 3.1416]
+  east_exit: [4.1, 0.0, 0.0]
+  west_low: [-2.7, -2.3, 1.5708]
+  east_high: [2.7, 2.2, -1.5708]
+starts: &starts
+  r1: [-4.0, 1.4, 0.0]
+  r2: [4.0, -1.4, 3.1416]
+  r3: [-4.0, -1.6, 0.0]
+layouts:
+  aisle:
+    # One 0.90 m wide, 4 m long lane is the only link between the two halves.
+    aisle: {min_x: -2.0, max_x: 2.0, min_y: -0.45, max_y: 0.45}
+    # Planning graph over the stations. "aisle" is one exclusive vertex for the whole lane.
+    roadmap:
+      - [W1, west_hold]
+      - [W1, west_exit]
+      - [W2, west_exit]
+      - [W2, west_low]
+      - [west_hold, west_gate]
+      - [west_low, west_gate]
+      - [west_exit, west_gate]
+      - [west_gate, aisle]
+      - [aisle, east_gate]
+      - [E1, east_high]
+      - [E1, east_exit]
+      - [E2, east_exit]
+      - [E2, east_hold]
+      - [east_high, east_gate]
+      - [east_hold, east_gate]
+      - [east_exit, east_gate]
+    common: *common
+    boxes:
+      - [block_north, 0.0, 2.225, 4.0, 3.55]
+      - [block_south, 0.0, -2.225, 4.0, 3.55]
+    stations: *stations
+    starts: *starts
+  open:
+    aisle: null
+    common: *common
+    boxes:
+      - [island_north, 0.0, 2.2, 2.0, 0.6]
+      - [island_south, 0.0, -2.2, 2.0, 0.6]
+    stations: *stations
+    starts: *starts
